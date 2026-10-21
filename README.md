@@ -181,3 +181,7 @@ Runtime needs the SPIFFE Workload API only for providers with `auth: spiffe`.
 Push a tag (`git tag v1.2.3 && git push origin v1.2.3`): the `Release` workflow builds
 and pushes the image and packages and pushes the chart with the tag as chart version and
 app version.
+
+## License
+
+[MIT](LICENSE)

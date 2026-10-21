@@ -1,0 +1,37 @@
+{{- if .Values.httpRoute.enabled }}
+{{- $hostname := include "slim-opentofu-registry.hostname" . -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "slim-opentofu-registry.fullname" . }}
+  labels:
+    {{- include "slim-opentofu-registry.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    {{- if .Values.httpRoute.parentRefs }}
+    {{- toYaml .Values.httpRoute.parentRefs | nindent 4 }}
+    {{- else }}
+    - group: gateway.networking.k8s.io
+      kind: ListenerSet
+      name: {{ include "slim-opentofu-registry.listenerSetName" . }}
+      namespace: {{ .Release.Namespace }}
+      sectionName: websecure
+    {{- end }}
+  hostnames:
+    {{- if .Values.httpRoute.hostnames }}
+    {{- toYaml .Values.httpRoute.hostnames | nindent 4 }}
+    {{- else }}
+    - {{ $hostname | quote }}
+    {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: {{ include "slim-opentofu-registry.fullname" . }}
+          port: {{ .Values.service.port }}
+          weight: 1
+{{- end }}

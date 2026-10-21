@@ -1,0 +1,8 @@
+apiVersion: v2
+name: slim-opentofu-registry
+description: Lightweight self-hosted OpenTofu/Terraform provider registry with browsable, versioned docs
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+sources:
+  - https://github.com/ilmax/slim-opentofu-registry

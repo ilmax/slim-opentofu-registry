@@ -1,0 +1,16 @@
+{{- if .Values.spiffe.clusterSPIFFEID.enabled }}
+apiVersion: spire.spiffe.io/v1alpha1
+kind: ClusterSPIFFEID
+metadata:
+  name: {{ include "slim-opentofu-registry.fullname" . }}
+  labels:
+    {{- include "slim-opentofu-registry.labels" . | nindent 4 }}
+spec:
+  spiffeIDTemplate: "spiffe://{{`{{ .TrustDomain }}`}}/ns/{{`{{ .PodMeta.Namespace }}`}}/sa/{{`{{ .PodSpec.ServiceAccountName }}`}}"
+  podSelector:
+    matchLabels:
+      {{- include "slim-opentofu-registry.selectorLabels" . | nindent 6 }}
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: {{ .Release.Namespace | quote }}
+{{- end }}

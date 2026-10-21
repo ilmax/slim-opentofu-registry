@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "slim-opentofu-registry.fullname" . }}
+  labels:
+    {{- include "slim-opentofu-registry.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "slim-opentofu-registry.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "slim-opentofu-registry.selectorLabels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ include "slim-opentofu-registry.serviceAccountName" . }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: slim-opentofu-registry
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: {{ .Values.containerPort }}
+          env:
+            - name: JWT_AUDIENCE
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "slim-opentofu-registry.fullname" . }}
+                  key: JWT_AUDIENCE
+            - name: PROVIDERS_CONFIG
+              value: /etc/slim-opentofu-registry/providers.yaml
+            - name: SPIFFE_ENDPOINT_SOCKET
+              value: {{ .Values.spiffe.endpointSocket | quote }}
+            - name: CHART_VERSION
+              value: {{ .Chart.Version | quote }}
+            - name: IMAGE_VERSION
+              value: {{ .Chart.AppVersion | quote }}
+          volumeMounts:
+            - name: providers-config
+              mountPath: /etc/slim-opentofu-registry/providers.yaml
+              subPath: providers.yaml
+              readOnly: true
+            - name: spiffe-workload-api
+              mountPath: /spiffe-workload-api
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: providers-config
+          configMap:
+            name: {{ include "slim-opentofu-registry.fullname" . }}
+            items:
+              - key: providers.yaml
+                path: providers.yaml
+        - name: spiffe-workload-api
+          csi:
+            driver: csi.spiffe.io
+            readOnly: true

@@ -1,0 +1,46 @@
+/* VS Code Dark+ syntax theme for Prism. */
+code[class*="language-"],
+pre[class*="language-"] {
+  color: #d4d4d4;
+  text-shadow: none;
+}
+
+.markdown-section pre,
+.markdown-section pre > code {
+  background: #1e1e1e;
+  color: #d4d4d4;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata { color: #6a9955; }
+
+.token.punctuation,
+.token.operator { color: #d4d4d4; background: none; }
+
+.token.keyword,
+.token.boolean,
+.token.atrule,
+.token.important { color: #569cd6; }
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex,
+.token.url { color: #ce9178; }
+
+.token.function { color: #dcdcaa; }
+
+.token.class-name,
+.token.builtin { color: #4ec9b0; }
+
+.token.number,
+.token.constant,
+.token.symbol { color: #b5cea8; }
+
+.token.property,
+.token.tag,
+.token.selector,
+.token.attr-name,
+.token.variable { color: #9cdcfe; }

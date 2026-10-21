@@ -1,0 +1,337 @@
+/* Registry docs shell — slate ink, paper surfaces, teal accent (vue-compatible). */
+:root {
+  --reg-ink: #1b2330;
+  --reg-muted: #5a6575;
+  --reg-rule: #dde2e8;
+  --reg-surface: #f4f6f8;
+  --reg-card: #ffffff;
+  --reg-accent: #2f7d6f;
+  --reg-accent-soft: rgba(47, 125, 111, 0.12);
+}
+
+body {
+  color: var(--reg-ink);
+}
+
+/* Docsify brand: favicon next to app name */
+.app-name-link,
+.app-name a,
+.app-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--reg-ink) !important;
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0 1rem;
+  justify-content: center;
+  text-align: left;
+}
+
+.app-name__icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  display: block;
+}
+
+.sidebar {
+  border-right: 1px solid var(--reg-rule) !important;
+  background: var(--reg-surface) !important;
+}
+
+.sidebar-nav a {
+  color: var(--reg-muted) !important;
+}
+
+.sidebar-nav a:hover,
+.sidebar-nav li.active > a {
+  color: var(--reg-accent) !important;
+}
+
+/* Homepage provider cards */
+.provider-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin: 1.75rem 0 2.5rem;
+}
+
+.provider-card {
+  display: block;
+  padding: 1.15rem 1.2rem 1.05rem;
+  border: 1px solid var(--reg-rule);
+  border-left: 3px solid var(--reg-rule);
+  border-radius: 2px;
+  text-decoration: none !important;
+  color: inherit !important;
+  background: var(--reg-card);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.provider-card:hover {
+  border-color: var(--reg-accent);
+  border-left-color: var(--reg-accent);
+  background: #fbfdfe;
+}
+
+.provider-card:focus-visible {
+  outline: 2px solid var(--reg-accent);
+  outline-offset: 2px;
+}
+
+.provider-card__title {
+  font-size: 1.1rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.3rem;
+  color: var(--reg-ink);
+}
+
+.provider-card__id {
+  font-size: 0.82rem;
+  color: var(--reg-muted);
+  margin: 0 0 0.85rem;
+}
+
+.provider-card__id code {
+  background: var(--reg-surface);
+  padding: 0.12em 0.4em;
+  border-radius: 2px;
+  font-size: 0.9em;
+  border: 1px solid var(--reg-rule);
+}
+
+.provider-card__badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--reg-accent);
+  background: var(--reg-accent-soft);
+  padding: 0.18rem 0.45rem;
+  border-radius: 2px;
+}
+
+/* Provider chrome: breadcrumb + version select */
+.provider-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.35rem 0 0.95rem;
+  margin: 0 0 1.25rem;
+  border-bottom: 1px solid var(--reg-rule);
+  font-size: 0.88rem;
+}
+
+.provider-nav__crumb {
+  color: var(--reg-muted);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.provider-nav__crumb a {
+  color: var(--reg-accent);
+  text-decoration: none;
+}
+
+.provider-nav__crumb a:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.provider-nav__ver {
+  color: var(--reg-ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.provider-nav__select {
+  flex: 0 0 auto;
+  margin: 0.15rem 0 0.15rem 1rem;
+  font: inherit;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  padding: 0.45rem 2.1rem 0.45rem 0.85rem;
+  border: 1px solid var(--reg-rule);
+  border-radius: 2px;
+  background: var(--reg-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23888' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.8rem center;
+  color: var(--reg-ink);
+  cursor: pointer;
+}
+
+.provider-nav__select:focus {
+  outline: 2px solid var(--reg-accent);
+  outline-offset: 1px;
+}
+
+/* Viewport-fixed site footer (Docsify main is 100vh; sticky on body never shows). */
+.site-footer {
+  position: fixed;
+  bottom: 0;
+  left: 300px; /* match Docsify vue sidebar width */
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 0.55rem 1.25rem;
+  border-top: 1px solid var(--reg-rule);
+  background: var(--reg-surface);
+  color: var(--reg-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Sidebar hidden (Docsify toggles body.close): span the full width. */
+body.close .site-footer {
+  left: 0;
+}
+
+/* The toggle lives in Docsify's <main> stacking context, below the footer;
+   lift it clear of the full-width footer so it stays clickable. */
+body.close .sidebar-toggle {
+  bottom: 2.5rem;
+}
+
+@media screen and (max-width: 768px) {
+  .site-footer {
+    left: 0;
+  }
+}
+
+/* docsify-copy-code: GitHub-style icon button (check on success) */
+.docsify-copy-code-button {
+  top: 0.5rem !important;
+  right: 0.5rem !important;
+  width: 32px;
+  height: 32px;
+  padding: 0 !important;
+  border: 1px solid #30363d !important;
+  border-radius: 6px !important;
+  background: #161b22 !important;
+  color: #8b949e !important;
+  opacity: 0;
+  transition: opacity 0.12s ease, color 0.12s ease !important;
+}
+
+pre:hover .docsify-copy-code-button,
+.docsify-copy-code-button:focus-visible {
+  opacity: 1 !important;
+}
+
+.docsify-copy-code-button:hover {
+  color: #e6edf3 !important;
+}
+
+.docsify-copy-code-button .label {
+  display: none;
+}
+
+.docsify-copy-code-button::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  background: currentColor;
+  -webkit-mask: var(--copy-icon) center / contain no-repeat;
+  mask: var(--copy-icon) center / contain no-repeat;
+  --copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z'/%3E%3Cpath d='M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z'/%3E%3C/svg%3E");
+}
+
+.docsify-copy-code-button.success {
+  color: #3fb950 !important;
+}
+
+.docsify-copy-code-button.success::before {
+  --copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z'/%3E%3C/svg%3E");
+}
+
+/* The "Copied" tooltip would be unreadable on the page background; style it. */
+.docsify-copy-code-button .success,
+.docsify-copy-code-button .error {
+  background: #161b22;
+  color: #e6edf3;
+  border-radius: 6px;
+}
+
+/* Sidebar filter */
+.sidebar-filter {
+  padding: 0.75rem 1rem 0.25rem;
+}
+
+.sidebar-filter input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--reg-rule);
+  border-radius: 2px;
+  background: var(--reg-card);
+  color: var(--reg-ink);
+}
+
+.sidebar-filter input:focus {
+  outline: 2px solid var(--reg-accent);
+  outline-offset: 1px;
+}
+
+.sidebar-nav li[hidden] {
+  display: none;
+}
+
+.sidebar-nav mark {
+  background: var(--reg-accent-soft);
+  color: inherit;
+  border-radius: 2px;
+  font-weight: 650;
+}
+
+/* Content rhythm — Docsify vue leaves .content padding-left:0 and relies on
+   .markdown-section side margins; bump inset so chrome + body aren't flush. */
+.content {
+  padding-left: 2rem !important;
+  /* Clear the fixed footer (+ a little air). */
+  padding-bottom: 4rem !important;
+}
+
+.markdown-section {
+  max-width: 860px;
+  padding: 1.75rem 1.75rem 3rem !important;
+  box-sizing: border-box;
+}
+
+.markdown-section h1 {
+  letter-spacing: -0.02em;
+  color: var(--reg-ink);
+  margin-top: 0.25rem;
+}
+
+.markdown-section code {
+  border-radius: 2px;
+}
+
+@media screen and (max-width: 768px) {
+  .content {
+    padding-left: 1rem !important;
+  }
+
+  .markdown-section {
+    padding: 1.25rem 1rem 2.5rem !important;
+  }
+
+  .provider-nav__select {
+    margin-left: 0;
+  }
+}
+
+/* Hide the fence language label (terraform, shell, ...). */
+.markdown-section pre[data-lang]::after {
+  content: none;
+}

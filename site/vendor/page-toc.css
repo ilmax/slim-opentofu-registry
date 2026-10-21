@@ -1,0 +1,117 @@
+/* Right-hand "On this page" legend (Terraform Registry–style). */
+.page-toc {
+  display: none;
+}
+
+@media screen and (min-width: 1100px) {
+  /* Leave room for sticky TOC on the right of the article.
+     Only set the right side — do not zero left padding. */
+  .content {
+    padding-right: 220px !important;
+  }
+
+  .markdown-section {
+    /* Keep article clear of the fixed TOC when centered. */
+    margin-right: auto;
+  }
+
+  .page-toc {
+    display: block;
+    position: fixed;
+    top: 72px;
+    right: 24px;
+    width: 180px;
+    max-height: calc(100vh - 96px);
+    overflow: auto;
+    font-size: 12px;
+    line-height: 1.4;
+    z-index: 10;
+  }
+
+  .page-toc__title {
+    margin: 0 0 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5a6575;
+  }
+
+  .page-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid #dde2e8;
+  }
+
+  .page-toc li {
+    margin: 0;
+  }
+
+  .page-toc a {
+    display: block;
+    padding: 4px 0 4px 12px;
+    color: #5a6575;
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    margin-left: -1px;
+  }
+
+  .page-toc a:hover {
+    color: #2f7d6f;
+  }
+
+  .page-toc a.active {
+    color: #2f7d6f;
+    border-left-color: #2f7d6f;
+    font-weight: 600;
+  }
+
+  .page-toc .toc-h3 a {
+    padding-left: 24px;
+    font-size: 11px;
+  }
+}
+
+/* Below desktop: TOC sits above the article. */
+@media screen and (max-width: 1099px) {
+  .page-toc {
+    display: block;
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    background: #f4f6f8;
+    border-radius: 2px;
+    border: 1px solid #dde2e8;
+    font-size: 13px;
+  }
+
+  .page-toc__title {
+    margin: 0 0 0.5rem;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5a6575;
+  }
+
+  .page-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page-toc li {
+    margin: 0.2rem 0;
+  }
+
+  .page-toc a {
+    color: #2f7d6f;
+    text-decoration: none;
+  }
+
+  .page-toc .toc-h3 a {
+    padding-left: 0.75rem;
+    font-size: 12px;
+    color: #555;
+  }
+}

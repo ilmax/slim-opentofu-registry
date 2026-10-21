@@ -1,0 +1,11 @@
+# Dockerfile only COPYs go.mod/go.sum, cmd/refresh, site/,
+# nginx.conf.template, and docker-entrypoint.sh — default-deny everything else.
+*
+!go.mod
+!go.sum
+!cmd/
+!cmd/**
+!site/
+!site/**
+!nginx.conf.template
+!docker-entrypoint.sh

@@ -1,0 +1,15 @@
+# Test fixture only — deploy-time provider lists live in the umbrella chart.
+site:
+  title: Provider Registry
+  description: ""
+providers:
+  - slug: example
+    title: Example
+    docs:
+      api: https://git.example.com/api/v1
+      owner: acme
+      repo: terraform-provider-example
+      auth: spiffe
+    registry:
+      namespace: internal
+      type: example

@@ -44,10 +44,13 @@ func main() {
 	if err != nil {
 		log.Fatalf("load config %s: %v", cfgPath, err)
 	}
-	refreshAll(htmlRoot, cfg)
+	refreshWithRetry(htmlRoot, cfg, []time.Duration{10 * time.Second, 30 * time.Second, 60 * time.Second})
 }
 
-func refreshAll(htmlRoot string, cfg Config) {
+// refreshAll reports whether every provider refreshed cleanly (the config
+// pages are written regardless).
+func refreshAll(htmlRoot string, cfg Config) bool {
+	ok := true
 	var jwt string
 	if cfg.needsSPIFFE() {
 		audience := os.Getenv("JWT_AUDIENCE")
@@ -58,6 +61,7 @@ func refreshAll(htmlRoot string, cfg Config) {
 			jwt, err = spiffeJWT(audience)
 			if err != nil {
 				log.Printf("SPIFFE JWT fetch failed, keeping last-good cache: %v", err)
+				ok = false
 			}
 		}
 	}
@@ -66,10 +70,12 @@ func refreshAll(htmlRoot string, cfg Config) {
 		token := p.jwtFor(jwt)
 		if p.Docs.Auth == "spiffe" && token == "" {
 			log.Printf("%s: skipping (no SPIFFE JWT)", p.Slug)
+			ok = false
 			continue
 		}
 		if err := refreshProvider(htmlRoot, p, token); err != nil {
 			log.Printf("%s refresh failed, keeping last-good cache: %v", p.Slug, err)
+			ok = false
 		}
 	}
 
@@ -78,6 +84,21 @@ func refreshAll(htmlRoot string, cfg Config) {
 	}
 	if err := writeHomepage(htmlRoot, cfg); err != nil {
 		log.Printf("README.md write failed: %v", err)
+	}
+	return ok
+}
+
+// refreshWithRetry is the start-up refresh: the pod's content dir is empty and
+// nginx waits for it, so a transient failure (server 401/5xx, SPIFFE agent
+// not ready) must not leave the registry empty until the next hourly run.
+// Re-running is cheap — cached assets are skipped.
+func refreshWithRetry(htmlRoot string, cfg Config, backoff []time.Duration) {
+	for i := 0; ; i++ {
+		if refreshAll(htmlRoot, cfg) || i >= len(backoff) {
+			return
+		}
+		log.Printf("refresh incomplete, retrying in %s (%d/%d)", backoff[i], i+1, len(backoff))
+		time.Sleep(backoff[i])
 	}
 }
 
@@ -157,22 +178,29 @@ func refreshProvider(htmlRoot string, p Provider, jwt string) error {
 		return err
 	}
 
+	failed := 0
 	for _, rel := range releases {
 		version := strings.TrimPrefix(rel.TagName, "v")
 		if version == "" || !looksLikeVersion(version) {
 			continue
 		}
+		if p.MinVersion != "" && compareSemver(version, p.MinVersion) < 0 {
+			continue
+		}
 
-		metaName := fmt.Sprintf("terraform-provider-%s_%s_registry.json", typeName, version)
-		metaURL := assetURL(rel, metaName)
 		var err error
-		if metaURL != "" {
-			err = cacheRegistryVersion(outBase, dlBase, p.Registry, version, metaURL, rel, jwt)
+		if metaURLs := registryMetaURLs(rel, typeName, version); len(metaURLs) > 0 {
+			err = cacheRegistryVersion(outBase, dlBase, p.Registry, version, metaURLs, rel, jwt)
 		} else if p.Registry.SigningKey.AsciiArmor != "" {
 			err = cacheSumsVersion(outBase, dlBase, p.Registry, version, rel, jwt)
+		} else if hasBinaryAsset(rel, typeName, version) {
+			// A docs-only release is fine; one with binaries but no way to
+			// publish them is a misconfigured release — don't stay silent.
+			err = fmt.Errorf("release has binaries but no _registry.json and no signing_key configured; nothing published")
 		}
 		if err != nil {
 			log.Printf("%s %s registry assets: %v", p.Slug, version, err)
+			failed++
 		}
 
 		docsName := fmt.Sprintf("terraform-provider-%s_%s_docs.zip", typeName, version)
@@ -185,6 +213,7 @@ func refreshProvider(htmlRoot string, p Provider, jwt string) error {
 		}
 		if err := cacheVersionDocs(htmlRoot, p, version, docsURL, jwt); err != nil {
 			log.Printf("%s %s docs.zip: %v", p.Slug, version, err)
+			failed++
 		}
 	}
 
@@ -194,15 +223,52 @@ func refreshProvider(htmlRoot string, p Provider, jwt string) error {
 	if err := writeMirror(htmlRoot, p.Registry, outBase); err != nil {
 		log.Printf("%s mirror: %v", p.Slug, err)
 	}
-	return materializeProviderDocs(htmlRoot, p, outBase)
-}
-
-func cacheRegistryVersion(outBase, dlBase string, reg Registry, version, metaURL string, rel release, jwt string) error {
-	var meta registryMeta
-	if err := getJSON(metaURL, jwt, &meta); err != nil {
+	if err := materializeProviderDocs(htmlRoot, p, outBase); err != nil {
 		return err
 	}
-	return cachePlatform(outBase, dlBase, reg, version, meta, rel, jwt)
+	if failed > 0 {
+		return fmt.Errorf("%d release asset(s) failed (see above)", failed)
+	}
+	return nil
+}
+
+// registryMetaURLs finds the release's registry metadata: the single
+// terraform-provider-<type>_<ver>_registry.json, and/or one
+// ..._<ver>_<os>_<arch>_registry.json per platform (each file is the same
+// single-platform shape, so both layouts are cached the same way).
+func registryMetaURLs(rel release, typeName, version string) []string {
+	prefix := fmt.Sprintf("terraform-provider-%s_%s_", typeName, version)
+	var urls []string
+	for _, a := range rel.Assets {
+		if a.Name == prefix+"registry.json" ||
+			(strings.HasPrefix(a.Name, prefix) && strings.HasSuffix(a.Name, "_registry.json")) {
+			urls = append(urls, a.BrowserDownloadURL)
+		}
+	}
+	return urls
+}
+
+func hasBinaryAsset(rel release, typeName, version string) bool {
+	prefix := fmt.Sprintf("terraform-provider-%s_%s_", typeName, version)
+	for _, a := range rel.Assets {
+		if strings.HasPrefix(a.Name, prefix) && strings.HasSuffix(a.Name, ".zip") && !strings.HasSuffix(a.Name, "_docs.zip") {
+			return true
+		}
+	}
+	return false
+}
+
+func cacheRegistryVersion(outBase, dlBase string, reg Registry, version string, metaURLs []string, rel release, jwt string) error {
+	var errs []error
+	for _, u := range metaURLs {
+		var meta registryMeta
+		if err := getJSON(u, jwt, &meta); err != nil {
+			errs = append(errs, err)
+			continue
+		}
+		errs = append(errs, cachePlatform(outBase, dlBase, reg, version, meta, rel, jwt))
+	}
+	return errors.Join(errs...)
 }
 
 // cacheSumsVersion handles plain goreleaser releases: one download JSON per
@@ -632,12 +698,22 @@ func writeVersionsJSON(outBase string, protocols []string) error {
 }
 
 func listReleases(apiBase, owner, repo, jwt string) ([]release, error) {
-	url := fmt.Sprintf("%s/repos/%s/%s/releases?limit=50", apiBase, owner, repo)
-	var releases []release
-	if err := getJSON(url, jwt, &releases); err != nil {
-		return nil, err
+	// Follow every page: the server may cap page size below what we ask for
+	// (some servers cap limit, others read per_page), so stop on an empty page,
+	// or one that repeats the previous page (server ignoring `page`).
+	var all []release
+	for page, prevFirst := 1, ""; ; page++ {
+		url := fmt.Sprintf("%s/repos/%s/%s/releases?limit=50&per_page=50&page=%d", apiBase, owner, repo, page)
+		var batch []release
+		if err := getJSON(url, jwt, &batch); err != nil {
+			return nil, err
+		}
+		if len(batch) == 0 || batch[0].TagName == prevFirst {
+			return all, nil
+		}
+		prevFirst = batch[0].TagName
+		all = append(all, batch...)
 	}
-	return releases, nil
 }
 
 func assetURL(rel release, name string) string {

@@ -28,7 +28,8 @@ RUN apk add --no-cache curl \
 
 COPY --from=build /out/refresh /usr/local/bin/refresh
 COPY site/ /usr/share/nginx/html/
-COPY nginx.conf.template /etc/nginx/conf.d/default.conf.template
+# Baked in as the live config: the root filesystem is read-only at runtime, so the entrypoint cannot copy it in.
+COPY nginx.conf.template /etc/nginx/conf.d/default.conf
 COPY docker-entrypoint.sh /docker-entrypoint.sh
 
 ENV IMAGE_VERSION=${VERSION} \

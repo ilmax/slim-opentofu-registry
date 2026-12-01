@@ -5,6 +5,9 @@ metadata:
   name: {{ include "slim-opentofu-registry.listenerSetName" . }}
   annotations:
     cert-manager.io/cluster-issuer: {{ .Values.listenerSet.clusterIssuer | quote }}
+    {{- with .Values.listenerSet.annotations }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
   labels:
     {{- include "slim-opentofu-registry.labels" . | nindent 4 }}
 spec:

@@ -24,6 +24,8 @@ site:
   description: ""
 
 # Required at deploy time. Empty here on purpose: no provider list ships in this chart.
+# Each entry is passed through verbatim to providers.yaml (see the repo README for the
+# schema), including the optional per-provider `min_version: "0.2.4"`.
 providers: []
 
 spiffe:
@@ -55,6 +57,8 @@ listenerSet:
   hostname: registry.example.com
   certificateSecretName: slim-opentofu-registry-tls
   clusterIssuer: letsencrypt
+  # Extra annotations on the ListenerSet, e.g. cert-manager.io/private-key-algorithm: ECDSA
+  annotations: {}
   gatewayName: gateway
   gatewayNamespace: gateway-system
 

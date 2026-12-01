@@ -104,6 +104,25 @@ curl -X POST https://registry.example.com/api/refresh
 
 It returns `202 {"ok":true}` when a refresh starts and `409` if one is already running.
 
+## Hosting every release from a minimum version
+
+By default `refresh` caches every release the API lists. Set `min_version` on a
+provider to cache **every** release at or above it (all API pages are followed)
+and ignore older ones:
+
+```yaml
+- slug: example
+  min_version: "0.2.4"   # plain numeric X.Y.Z; compared numerically (0.10.0 > 0.9.0)
+```
+
+Pre-release tags (`0.5.0-rc1`) are never published, with or without `min_version`.
+The content directory is not persistent, so a restarted pod rebuilds everything
+from the releases; the start-up refresh retries (10s/30s/60s) if it fails.
+
+Each release may carry one `terraform-provider-<type>_<ver>_registry.json` or one
+`..._<ver>_<os>_<arch>_registry.json` per platform; all are merged. A release with
+binaries but neither metadata nor a configured `signing_key` is logged and skipped.
+
 ## Network mirror
 
 Add `mirror_hosts` under `registry` to also serve the provider network mirror

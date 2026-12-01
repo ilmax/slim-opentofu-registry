@@ -22,12 +22,32 @@ spec:
         fsGroup: 101
         seccompProfile:
           type: RuntimeDefault
+      initContainers:
+        # The docs/registry content is written next to the static files baked into the image, on a writable
+        # volume, so the baked files are copied in first (the container root filesystem is read-only).
+        - name: seed-html
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [cp, -a, /usr/share/nginx/html/., /seed/]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: html
+              mountPath: /seed
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
       containers:
         - name: slim-opentofu-registry
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities:
               drop: ["ALL"]
           ports:
@@ -48,6 +68,10 @@ spec:
             - name: IMAGE_VERSION
               value: {{ .Chart.AppVersion | quote }}
           volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+            - name: tmp
+              mountPath: /tmp
             - name: providers-config
               mountPath: /etc/slim-opentofu-registry/providers.yaml
               subPath: providers.yaml
@@ -70,6 +94,10 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
+        - name: html
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
         - name: providers-config
           configMap:
             name: {{ include "slim-opentofu-registry.fullname" . }}

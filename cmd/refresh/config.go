@@ -34,6 +34,9 @@ type Provider struct {
 	Title    string   `yaml:"title"`
 	Docs     DocsSpec `yaml:"docs"`
 	Registry Registry `yaml:"registry"`
+	// MinVersion (e.g. "0.2.4") makes refresh cache every release >= it and
+	// ignore older ones. Empty = every release the GitHub-style release API lists.
+	MinVersion string `yaml:"min_version"`
 }
 
 type DocsSpec struct {
@@ -121,6 +124,9 @@ func (c Config) validate() error {
 		case "", "spiffe":
 		default:
 			return fmt.Errorf("providers[%d].docs.auth: want \"\"|spiffe, got %q", i, d.Auth)
+		}
+		if p.MinVersion != "" && !looksLikeVersion(p.MinVersion) {
+			return fmt.Errorf("providers[%d].min_version: want a plain version like 0.2.4, got %q", i, p.MinVersion)
 		}
 		if p.Registry.Namespace == "" || p.Registry.Type == "" {
 			return fmt.Errorf("providers[%d].registry: namespace and type required", i)
